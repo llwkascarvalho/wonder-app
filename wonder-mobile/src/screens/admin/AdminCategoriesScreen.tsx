@@ -10,6 +10,7 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { A, AdminAction, AdminMessage, AdminPage, adminV4 } from '../../components/admin/AdminV4';
 import { Card } from '../../components/Card';
@@ -59,6 +60,9 @@ function extractBackendMessage(error: unknown, fallback: string): string {
 }
 
 export function AdminCategoriesScreen() {
+  const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const compactModal = width < 640;
   const [categorias, setCategorias] = useState<AdminCategoria[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -255,7 +259,9 @@ export function AdminCategoriesScreen() {
     <>
       <AdminPage title="Categorias" subtitle={`${categorias.length} categorias cadastradas.`}
         refreshing={refreshing} onRefresh={handleRefresh} wide>
-        <AdminAction label="Nova categoria" onPress={openCreateModal} />
+        <View style={styles.createAction}>
+          <AdminAction label="Nova categoria" compact onPress={openCreateModal} />
+        </View>
 
         {error ? (
           <AdminMessage danger>{error}</AdminMessage>
@@ -286,9 +292,10 @@ export function AdminCategoriesScreen() {
         />
       </AdminPage>
 
-      <Modal transparent visible={modalVisible} animationType="slide" onRequestClose={closeModal}>
-        <View style={styles.modalBackdrop}>
-          <View style={styles.modalContent}>
+      <Modal transparent visible={modalVisible} animationType={compactModal ? 'slide' : 'fade'} onRequestClose={closeModal}>
+        <View style={[styles.modalBackdrop, !compactModal && styles.modalBackdropWide,
+          compactModal && { paddingBottom: insets.bottom }]}>
+          <View style={[styles.modalContent, compactModal ? styles.modalContentCompact : styles.modalContentWide]}>
             <Text style={styles.modalTitle}>
               {editingCategoria ? 'Editar categoria' : 'Nova categoria'}
             </Text>
@@ -300,13 +307,15 @@ export function AdminCategoriesScreen() {
                 value={nome} onChangeText={setNome} style={styles.fieldInput} /></View>
             <View style={styles.field}><Text style={styles.fieldLabel}>Descrição (opcional)</Text>
               <TextInput accessibilityLabel="Descrição" placeholder="Descreva quando esta categoria deve ser utilizada."
-                placeholderTextColor={A.textMuted} value={descricao} onChangeText={setDescricao} multiline style={[styles.fieldInput, styles.textarea]} /></View>
+                placeholderTextColor={A.textMuted} value={descricao} onChangeText={setDescricao} multiline
+                style={[styles.fieldInput, styles.textarea, compactModal && styles.textareaCompact]} /></View>
 
             <View style={styles.imagePreviewRow}>
               {selectedImage ? (
-                <Image source={{ uri: selectedImage.uri }} style={styles.imagePreview} />
+                <Image source={{ uri: selectedImage.uri }} style={[styles.imagePreview, compactModal && styles.imagePreviewCompact]} />
               ) : (
-                <CatalogImage fotoUrl={editingCategoria?.foto_url} kind="category" style={styles.imagePreview}
+                <CatalogImage fotoUrl={editingCategoria?.foto_url} kind="category"
+                  style={[styles.imagePreview, compactModal && styles.imagePreviewCompact]}
                   revision={editingCategoria ? imageRevisions[editingCategoria.id] : undefined} />
               )}
               <View style={styles.imagePreviewContent}>
@@ -318,9 +327,9 @@ export function AdminCategoriesScreen() {
 
             <Text style={adminV4.muted}>JPEG, PNG ou WebP com até 5 MB.</Text>
             {error ? <AdminMessage danger>{error}</AdminMessage> : null}
-            <View style={styles.modalActions}>
-              <View style={styles.action}><AdminAction label="Cancelar" kind="secondary" disabled={saving} onPress={closeModal} /></View>
-              <View style={styles.action}><AdminAction label={saving ? 'Salvando…' : 'Salvar categoria'} disabled={saving} onPress={() => { void handleSave(); }} /></View>
+            <View style={[styles.modalActions, !compactModal && styles.modalActionsWide]}>
+              <View style={styles.modalCancelAction}><AdminAction label="Cancelar" compact kind="secondary" disabled={saving} onPress={closeModal} /></View>
+              <View style={styles.modalSaveAction}><AdminAction label={saving ? 'Salvando…' : 'Salvar categoria'} compact disabled={saving} onPress={() => { void handleSave(); }} /></View>
             </View>
           </View>
         </View>
@@ -346,13 +355,14 @@ function CategorySection({
   onEdit: (categoria: AdminCategoria) => void;
   onStatus: (categoria: AdminCategoria) => void;
 }) {
-  const { width } = useWindowDimensions();
-  const cardWidth = width >= 900 ? (Math.min(width - (width >= 1280 ? 272 : 248) - 40, 1040) - 12) / 2 : undefined;
+  const [gridWidth, setGridWidth] = useState(0);
+  const columns = gridWidth >= 900 ? 3 : gridWidth >= 600 ? 2 : 1;
+  const cardWidth = gridWidth ? (gridWidth - 12 * (columns - 1)) / columns : undefined;
   return (
     <View style={styles.section}>
       <Text style={styles.sectionTitle}>{title}</Text>
       {categorias.length ? (
-        <View style={styles.categoryGrid}>{categorias.map((categoria) => (
+        <View style={styles.categoryGrid} onLayout={(event) => setGridWidth(event.nativeEvent.layout.width)}>{categorias.map((categoria) => (
           <CategoryCard
             key={categoria.id}
             categoria={categoria}
@@ -408,6 +418,7 @@ function CategoryCard({
 }
 
 const styles = StyleSheet.create({
+  createAction: { alignSelf: 'flex-end', maxWidth: 200, width: '100%' },
   section: { gap: 12 },
   categoryGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   sectionTitle: {
@@ -415,7 +426,7 @@ const styles = StyleSheet.create({
     fontFamily: A.fontDisplay,
     fontSize: 22,
   },
-  categoryCard: { gap: 14, padding: 14 },
+  categoryCard: { gap: 14, minHeight: 166, padding: 14 },
   categoryTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   categoryImage: {
     backgroundColor: theme.colors.surfaceMuted,
@@ -447,7 +458,7 @@ const styles = StyleSheet.create({
   statusInactive: {
     color: theme.colors.textMuted,
   },
-  actions: { flexDirection: 'row', gap: 10 },
+  actions: { flexDirection: 'row', gap: 10, marginTop: 'auto' },
   action: { flex: 1 },
   empty: {
     color: theme.colors.textSecondary,
@@ -460,16 +471,17 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'flex-end',
   },
+  modalBackdropWide: { justifyContent: 'center', padding: 24 },
   modalContent: {
     backgroundColor: A.surface,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    gap: 16,
-    padding: 20,
-    paddingBottom: 32,
     width: '100%',
     maxWidth: 520,
   },
+  modalContentCompact: {
+    borderTopLeftRadius: 28, borderTopRightRadius: 28, gap: 12,
+    paddingHorizontal: 16, paddingTop: 16, paddingBottom: 16,
+  },
+  modalContentWide: { borderRadius: 28, gap: 16, padding: 24 },
   modalTitle: {
     color: A.text,
     fontFamily: A.fontDisplay,
@@ -488,6 +500,7 @@ const styles = StyleSheet.create({
     height: 76,
     width: 76,
   },
+  imagePreviewCompact: { height: 64, width: 64 },
   imagePreviewContent: {
     flex: 1,
     gap: theme.spacing.xs,
@@ -501,10 +514,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: theme.spacing.sm,
     justifyContent: 'flex-end',
+    width: '100%',
   },
+  modalActionsWide: { alignSelf: 'flex-end', width: 320 },
+  modalCancelAction: { flex: 2 },
+  modalSaveAction: { flex: 3 },
   field: { gap: 8 },
   fieldLabel: { color: A.text, fontFamily: A.fontBodySemi, fontSize: 15 },
   fieldInput: { height: 56, borderRadius: 16, backgroundColor: A.field, paddingHorizontal: 16,
     color: A.text, fontFamily: A.fontBody, fontSize: 16 },
   textarea: { height: 92, paddingVertical: 14, textAlignVertical: 'top' },
+  textareaCompact: { height: 76 },
 });

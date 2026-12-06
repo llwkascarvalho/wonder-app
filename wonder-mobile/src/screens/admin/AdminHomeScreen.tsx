@@ -23,6 +23,12 @@ export function AdminHomeScreen() {
   const { usuario, signOut, updateProfile } = useAuth();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const compactAccountMenu = width < 640;
+  const sidebarWidth = width >= 900 ? (width >= 1280 ? 272 : 248) : 0;
+  const adminViewportWidth = width - sidebarWidth;
+  const headerWidth = Math.min(adminViewportWidth, 1104);
+  const accountMenuWidth = Math.min(340, adminViewportWidth - 40);
+  const accountMenuLeft = sidebarWidth + (adminViewportWidth - headerWidth) / 2 + headerWidth - 20 - accountMenuWidth;
   const gridWidth = Math.min(width - (width >= 900 ? (width >= 1280 ? 272 : 248) : 0) - 40, 1040);
   const [indicadores, setIndicadores] = useState<AdminDashboardIndicadores | null>(null);
   const [agendamentosMes, setAgendamentosMes] = useState<number | null>(null);
@@ -88,14 +94,23 @@ export function AdminHomeScreen() {
         <Text style={[styles.description, index >= 2 && styles.whiteMuted]}>{card.description}</Text>
       </Pressable>)}
     </View>
-    {erro ? <AdminAction label="Tentar novamente" onPress={() => { setCarregando(true); void carregar(); }} /> : null}
+    {erro ? <View style={styles.retryAction}><AdminAction compact label="Tentar novamente"
+      onPress={() => { setCarregando(true); void carregar(); }} /></View> : null}
   </AdminPage>
   <Modal transparent visible={menuAberto} animationType="fade" onRequestClose={() => setMenuAberto(false)}>
-    <View style={styles.menuBackdrop}>
+    <View style={[styles.menuBackdrop, !compactAccountMenu && styles.menuBackdropPopover]}>
       <Pressable style={StyleSheet.absoluteFill} accessibilityLabel="Fechar opções da conta" onPress={() => setMenuAberto(false)} />
-      <View style={[styles.menuSheet, { paddingBottom: Math.max(20, insets.bottom + 12) }]}>
-        <View style={styles.handle} />
-        <Text style={styles.menuTitle}>Sua conta</Text>
+      <View style={compactAccountMenu
+        ? [styles.menuSheet, { paddingBottom: Math.max(20, insets.bottom + 12) }]
+        : [styles.menuPopover, { left: accountMenuLeft, top: Math.max(20, insets.top + 20) + 58, width: accountMenuWidth }]}>
+        {compactAccountMenu ? <View style={styles.handle} /> : null}
+        <View style={styles.menuHeader}>
+          <Text style={styles.menuTitle}>Sua conta</Text>
+          {!compactAccountMenu ? <Pressable accessibilityRole="button" accessibilityLabel="Fechar opções da conta"
+            onPress={() => setMenuAberto(false)} style={styles.menuClose}>
+            <Ionicons name="close" size={20} color={A.textMuted} />
+          </Pressable> : null}
+        </View>
         <View style={styles.menuIdentity}>
           <ProfileAvatar nome={usuario?.nome || 'Admin'} fotoUrl={usuario?.foto_url} revision={fotoRevisao} size={56} />
           <View style={styles.menuIdentityText}>
@@ -103,8 +118,21 @@ export function AdminHomeScreen() {
             <Text style={styles.menuEmail} numberOfLines={1}>{usuario?.email || 'Administrador Wonder'}</Text>
           </View>
         </View>
-        <AdminAction label="Editar nome e foto" onPress={() => { setMenuAberto(false); setEditarPerfil(true); }} />
-        <AdminAction label="Sair da conta" kind="danger" onPress={() => { setMenuAberto(false); void signOut(); }} />
+        {compactAccountMenu ? <>
+          <AdminAction label="Editar nome e foto" onPress={() => { setMenuAberto(false); setEditarPerfil(true); }} />
+          <AdminAction label="Sair da conta" kind="danger" onPress={() => { setMenuAberto(false); void signOut(); }} />
+        </> : <View style={styles.menuOptions}>
+          <Pressable accessibilityRole="button" onPress={() => { setMenuAberto(false); setEditarPerfil(true); }} style={styles.menuOption}>
+            <View style={styles.menuOptionIcon}><Ionicons name="pencil-outline" size={20} color={A.primary} /></View>
+            <Text style={styles.menuOptionText}>Editar nome e foto</Text>
+            <Ionicons name="chevron-forward" size={18} color={A.textMuted} />
+          </Pressable>
+          <View style={styles.menuDivider} />
+          <Pressable accessibilityRole="button" onPress={() => { setMenuAberto(false); void signOut(); }} style={styles.menuOption}>
+            <View style={[styles.menuOptionIcon, styles.menuOptionIconDanger]}><Ionicons name="log-out-outline" size={20} color={A.danger} /></View>
+            <Text style={[styles.menuOptionText, styles.menuOptionDangerText]}>Sair da conta</Text>
+          </Pressable>
+        </View>}
       </View>
     </View>
   </Modal>
@@ -115,6 +143,7 @@ export function AdminHomeScreen() {
 
 const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  retryAction: { alignSelf: 'flex-start', maxWidth: 200, width: '100%' },
   stat: { minHeight: 184, gap: 4, padding: 16 },
   statPrimary: { backgroundColor: A.primary }, statViolet: { backgroundColor: A.violet },
   icon: { width: 40, height: 40, borderRadius: 20, backgroundColor: A.lilac, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
@@ -124,12 +153,24 @@ const styles = StyleSheet.create({
   description: { fontFamily: A.fontBody, fontSize: 14, color: A.textMuted },
   white: { color: '#fff' }, whiteMuted: { color: '#FFFFFFD9' },
   menuBackdrop: { flex: 1, backgroundColor: 'rgba(46,10,87,0.62)', justifyContent: 'flex-end' },
+  menuBackdropPopover: { backgroundColor: 'rgba(36,16,46,0.16)', justifyContent: 'flex-start' },
   menuSheet: { alignSelf: 'center', width: '100%', maxWidth: 560, backgroundColor: A.surface, borderTopLeftRadius: 28,
     borderTopRightRadius: 28, paddingHorizontal: 20, paddingTop: 12, gap: 14 },
+  menuPopover: { position: 'absolute', backgroundColor: A.surface, borderRadius: 22, padding: 14, gap: 12,
+    shadowColor: A.primaryDeep, shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.18, shadowRadius: 28, elevation: 12 },
   handle: { alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: A.border, marginBottom: 6 },
+  menuHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  menuClose: { width: 36, height: 36, borderRadius: 18, backgroundColor: A.field, alignItems: 'center', justifyContent: 'center' },
   menuTitle: { color: A.text, fontFamily: A.fontDisplay, fontSize: 26 },
   menuIdentity: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: A.field, borderRadius: 20, padding: 12 },
   menuIdentityText: { flex: 1, minWidth: 0, gap: 3 },
   menuName: { color: A.text, fontFamily: A.fontBodyBold, fontSize: 17 },
   menuEmail: { color: A.textMuted, fontFamily: A.fontBody, fontSize: 14 },
+  menuOptions: { borderRadius: 18, borderWidth: 1, borderColor: A.border, overflow: 'hidden' },
+  menuOption: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingVertical: 8 },
+  menuOptionIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: A.lilac },
+  menuOptionIconDanger: { backgroundColor: '#FDE7EA' },
+  menuOptionText: { flex: 1, color: A.text, fontFamily: A.fontBodySemi, fontSize: 15 },
+  menuOptionDangerText: { color: A.danger },
+  menuDivider: { height: 1, marginLeft: 60, backgroundColor: A.border },
 });

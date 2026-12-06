@@ -75,7 +75,9 @@ function AdminNavigation({ state, navigation }: BottomTabBarProps) {
 }
 
 export function AdminTabs() {
-  return <Tab.Navigator screenOptions={{ headerShown: false, tabBarHideOnKeyboard: true }} tabBar={(props) => <AdminNavigation {...props} />}>
+  const { width } = useWindowDimensions();
+  const sidebarWidth = width >= 900 ? (width >= 1280 ? 272 : 248) : 0;
+  return <Tab.Navigator screenOptions={{ headerShown: false, tabBarHideOnKeyboard: true, sceneStyle: { marginLeft: sidebarWidth } }} tabBar={(props) => <AdminNavigation {...props} />}>
     <Tab.Screen name="AdminHome" component={AdminHomeStack} />
     <Tab.Screen name="AdminProviders" component={AdminProvidersStack} />
     <Tab.Screen name="AdminCategories" component={AdminCategoriesScreen} />

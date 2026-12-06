@@ -18,7 +18,7 @@ export function AdminPage({ title, subtitle, back, search, onSearch, searchPlace
   const insets = useSafeAreaInsets();
   const desktop = width >= 900;
   const contentWidth = wide ? 1040 : 720;
-  return <ScrollView style={[s.page, desktop && { marginLeft: width >= 1280 ? 272 : 248 }]} contentContainerStyle={s.pageContent} keyboardShouldPersistTaps="handled"
+  return <ScrollView style={s.page} contentContainerStyle={s.pageContent} keyboardShouldPersistTaps="handled"
     refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} /> : undefined}>
     <View style={[s.hero, { paddingTop: Math.max(20, insets.top + 20) }, desktop && s.heroDesktop]}>
       <HeroGlows desktop={desktop} />
@@ -87,14 +87,14 @@ const s = StyleSheet.create({
   titleWithBack: { fontSize: 27, lineHeight: 33 },
   subtitle: { color: '#fff', opacity: .86, fontFamily: A.fontBody, fontSize: 17, lineHeight: 24, marginTop: 6 },
   back: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#FFFFFF29', alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
-  account: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 },
+  account: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16, width: '100%' },
   accountAvatar: { width: 48, height: 48, borderRadius: 24, borderWidth: 2, borderColor: '#FFFFFF80', overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
-  accountText: { flex: 1 },
+  accountText: { flex: 1, minWidth: 0 },
   accountName: { color: '#fff', fontFamily: A.fontBodyBold, fontSize: 18 },
   accountRole: { color: '#FFFFFFCC', fontFamily: A.fontBody, fontSize: 14 },
   searchBox: { height: 56, backgroundColor: '#fff', borderRadius: 28, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, marginTop: 16 },
   searchInput: { flex: 1, minWidth: 0, height: 56, color: A.text, fontFamily: A.fontBody, fontSize: 16, outlineStyle: 'none' } as any,
-  sheet: { flex: 1, backgroundColor: A.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28, marginTop: -28, minHeight: 500 },
+  sheet: { alignSelf: 'stretch', flex: 1, backgroundColor: A.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28, marginTop: -28, minHeight: 500, width: '100%' },
   sheetDesktop: { borderTopLeftRadius: 40, borderTopRightRadius: 40, marginTop: -40 },
   sheetContent: { gap: 22, paddingTop: 24, paddingBottom: 150 },
   chip: { height: 44, borderRadius: 22, paddingHorizontal: 18, backgroundColor: '#fff', borderWidth: 1, borderColor: A.border, alignItems: 'center', justifyContent: 'center' },
