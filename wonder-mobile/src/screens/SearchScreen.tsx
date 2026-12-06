@@ -24,7 +24,12 @@ export function SearchScreen() {
   const { width } = useWindowDimensions();
   const desktop = width >= 900;
   const tablet = width >= 640;
-  const mobileCategoryWidth = Math.min(136, (width - 52) / 2);
+  const gutter = desktop ? 76 : tablet ? 32 : 20;
+  const categoryColumns = desktop ? 4 : tablet ? 3 : 2;
+  const categoryGap = 12;
+  const estimatedContentWidth = Math.min(width, 1120) - (gutter * 2);
+  const [categoryGridWidth, setCategoryGridWidth] = useState(0);
+  const categoryWidth = ((categoryGridWidth || estimatedContentWidth) - categoryGap * (categoryColumns - 1)) / categoryColumns;
   const [nome, setNome] = useState('');
   const [mostrarTodos, setMostrarTodos] = useState(false);
   const [categorias, setCategorias] = useState<Categoria[]>([]);
@@ -109,13 +114,13 @@ export function SearchScreen() {
                 onPress={() => setCategoriaSelecionada(categoria.id)} />)}
             </ScrollView>
             <Text style={styles.sectionTitle}>Explore por categoria</Text>
-            <View style={styles.categoryGrid}>
+            <View style={styles.categoryGrid} onLayout={(event) => setCategoryGridWidth(event.nativeEvent.layout.width)}>
               {categorias.map((categoria) => (
                 <Pressable
                   accessibilityRole="button"
                   key={categoria.id}
                   onPress={() => setCategoriaSelecionada(categoria.id)}
-                  style={({ pressed }) => [styles.categoryTile, !tablet && { width: mobileCategoryWidth }, desktop && styles.categoryTileDesktop, pressed && styles.pressed]}
+                  style={({ pressed }) => [styles.categoryTile, { width: categoryWidth }, pressed && styles.pressed]}
                 >
                   <CatalogImage fotoUrl={categoria.foto_url} kind="category" style={styles.categoryImage} />
                   <View style={styles.categoryOverlay} />
@@ -221,9 +226,8 @@ const styles = StyleSheet.create({
   sectionTitle: { color: customerTheme.v4.text, fontFamily: customerTheme.v4.fontDisplay, fontSize: 22 },
   sectionLink: { color: customerTheme.v4.primary, fontFamily: customerTheme.v4.fontBodySemi, fontSize: 15 },
   suggestions: { gap: 10, paddingBottom: 10 },
-  categoryGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'center' },
-  categoryTile: { borderRadius: 20, height: 104, overflow: 'hidden', width: 136 },
-  categoryTileDesktop: { height: 130, width: 180 },
+  categoryGrid: { alignSelf: 'stretch', flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'flex-start', width: '100%' },
+  categoryTile: { aspectRatio: 1.3, borderRadius: 20, overflow: 'hidden' },
   categoryImage: { height: '100%', width: '100%' },
   categoryOverlay: { backgroundColor: 'rgba(20,8,31,0.68)', bottom: 0, height: 40, left: 0, position: 'absolute', right: 0 },
   categoryName: { bottom: 12, color: '#FFF', fontFamily: customerTheme.v4.fontDisplay, fontSize: 20, left: 12, position: 'absolute', right: 12 },
