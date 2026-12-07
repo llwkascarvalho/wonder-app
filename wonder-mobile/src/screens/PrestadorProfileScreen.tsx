@@ -30,6 +30,21 @@ type PrestadorProfileRouteProp = {
 };
 type Navigation = NativeStackNavigationProp<SearchStackParamList, 'PrestadorProfile'>;
 
+function agruparHorariosPorDia(horarios: Horario[]) {
+  const grupos = new Map<number, Horario[]>();
+  horarios.forEach((horario) => {
+    const intervalos = grupos.get(horario.dia_semana) ?? [];
+    intervalos.push(horario);
+    grupos.set(horario.dia_semana, intervalos);
+  });
+  return Array.from(grupos.entries())
+    .sort(([diaA], [diaB]) => diaA - diaB)
+    .map(([dia, intervalos]) => ({
+      dia,
+      intervalos: intervalos.sort((a, b) => a.hora_inicio.localeCompare(b.hora_inicio)),
+    }));
+}
+
 export function PrestadorProfileScreen() {
   const scrollRef = useRef<ScrollView>(null);
   useResetScrollOnFocus(scrollRef);
@@ -37,7 +52,9 @@ export function PrestadorProfileScreen() {
   const route = useRoute<PrestadorProfileRouteProp>();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const desktop = width >= 900;
+  const desktop = width >= 1180;
+  const tablet = width >= 640;
+  const hasSidebar = width >= 900;
   const { prestadorId } = route.params;
   const [prestador, setPrestador] = useState<Prestador | null>(null);
   const [servicos, setServicos] = useState<Servico[]>([]);
@@ -96,6 +113,7 @@ export function PrestadorProfileScreen() {
   const categoriasTexto = categorias.map((item) => item.nome).join(', ') || 'Categorias não informadas';
   const localidade = [prestador.cidade, prestador.estado].filter(Boolean).join('/') || 'Local não informado';
   const disponivelHoje = atendeHoje(horarios);
+  const horariosPorDia = agruparHorariosPorDia(horarios);
 
   function openMaps() {
     if (!temEndereco) return;
@@ -115,7 +133,7 @@ export function PrestadorProfileScreen() {
       </View>
       <View style={[styles.sheet, desktop && styles.sheetDesktop]}>
       <View style={styles.logoWrap}><CatalogImage fotoUrl={prestador.foto_url} kind="provider" style={styles.logo} /></View>
-      <View style={[styles.container, desktop && styles.containerDesktop]}>
+      <View style={[styles.container, hasSidebar && styles.containerWithSidebar, desktop && styles.containerDesktop]}>
         <View style={styles.summaryCard}>
           <View style={styles.summaryTitleRow}>
             <Text style={styles.establishmentName} numberOfLines={1}>{prestador.nome_estab}</Text>
@@ -160,10 +178,12 @@ export function PrestadorProfileScreen() {
         </> : (
           <View style={styles.infoCard}>
             <Text style={styles.sectionTitle}>Horários de funcionamento</Text>
-            {horarios.length ? horarios.map((horario) => (
-              <View key={horario.id} style={styles.scheduleRow}>
-                <Text style={styles.scheduleDay}>{DIAS_SEMANA[horario.dia_semana] ?? `Dia ${horario.dia_semana}`}</Text>
-                <Text style={styles.scheduleTime}>{horario.hora_inicio.slice(0, 5)} às {horario.hora_fim.slice(0, 5)}</Text>
+            {horariosPorDia.length ? horariosPorDia.map((grupo, index) => (
+              <View key={grupo.dia} style={[styles.scheduleRow, index < horariosPorDia.length - 1 && styles.scheduleDivider]}>
+                <Text style={styles.scheduleDay}>{DIAS_SEMANA[grupo.dia] ?? `Dia ${grupo.dia}`}</Text>
+                <View style={styles.scheduleTimes}>{grupo.intervalos.map((horario) => (
+                  <Text key={horario.id} style={styles.scheduleTime}>{horario.hora_inicio.slice(0, 5)} às {horario.hora_fim.slice(0, 5)}</Text>
+                ))}</View>
               </View>
             )) : <Text style={styles.secondaryText}>Nenhum horário cadastrado ainda.</Text>}
           </View>
@@ -171,10 +191,16 @@ export function PrestadorProfileScreen() {
       </View>
       </View>
     </ScrollView>
-    <View style={[styles.footer, { marginBottom: desktop ? 0 : 86 + insets.bottom }]}><Pressable accessibilityRole="button" style={styles.primaryButton}
-      onPress={() => navigation.navigate('Agendamento', { prestadorId: prestador.id })}>
-      <Text style={styles.primaryButtonText}>Agendar serviço</Text>
-    </Pressable></View>
+    <View style={[styles.footer, { marginBottom: hasSidebar ? 0 : 86 + insets.bottom }]}>
+      <View style={styles.footerInner}>
+        <Pressable accessibilityRole="button" style={[styles.primaryButton,
+          !tablet && { width: Math.min(343, width - 32) }, tablet && styles.primaryButtonCompact,
+          hasSidebar && styles.primaryButtonDesktop]}
+          onPress={() => navigation.navigate('Agendamento', { prestadorId: prestador.id })}>
+          <Text style={styles.primaryButtonText}>Agendar serviço</Text>
+        </Pressable>
+      </View>
+    </View>
     </View>
   );
 }
@@ -218,7 +244,8 @@ const styles = StyleSheet.create({
   sheet: { backgroundColor: customerTheme.v4.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28, flex: 1, marginTop: -28, paddingTop: 50 },
   sheetDesktop: { borderTopLeftRadius: 40, borderTopRightRadius: 40, marginTop: -40, paddingTop: 58 },
   container: { alignSelf: 'center', flexGrow: 1, gap: 18, maxWidth: 560, paddingBottom: 150, paddingHorizontal: 20, width: '100%' },
-  containerDesktop: { maxWidth: 1100, paddingHorizontal: 76 },
+  containerWithSidebar: { paddingBottom: 32 },
+  containerDesktop: { maxWidth: 1104, paddingHorizontal: 20 },
   logoWrap: { backgroundColor: '#FFF', borderRadius: 44, height: 88, left: 20, padding: 4, position: 'absolute', top: -44, width: 88 },
   logo: { borderRadius: 40, height: 80, width: 80 },
   errorScreen: { backgroundColor: customerTheme.colors.background, flex: 1, gap: 16, paddingHorizontal: 20 },
@@ -244,8 +271,12 @@ const styles = StyleSheet.create({
   cardLabel: { color: customerTheme.colors.textSecondary, fontSize: 11 },
   cardValue: { color: customerTheme.v4.text, fontFamily: customerTheme.v4.fontBodySemi, fontSize: 16 },
   link: { color: customerTheme.v4.primary, fontFamily: customerTheme.v4.fontBodySemi, fontSize: 15 },
-  footer: { backgroundColor: '#FFF', paddingBottom: 18, paddingHorizontal: 20, paddingTop: 16, ...customerTheme.shadow },
-  primaryButton: { alignItems: 'center', alignSelf: 'center', backgroundColor: customerTheme.v4.primary, borderRadius: 28, height: 56, justifyContent: 'center', maxWidth: 560, width: '100%' },
+  footer: { backgroundColor: 'transparent', paddingBottom: 14, paddingHorizontal: 16, paddingTop: 10 },
+  footerInner: { alignSelf: 'center', maxWidth: 1104, width: '100%' },
+  primaryButton: { alignItems: 'center', alignSelf: 'center', backgroundColor: customerTheme.v4.primary, borderRadius: 28,
+    height: 56, justifyContent: 'center', maxWidth: 560, width: '100%', ...customerTheme.shadow },
+  primaryButtonCompact: { maxWidth: 260 },
+  primaryButtonDesktop: { alignSelf: 'flex-end' },
   primaryButtonText: { color: '#FFF', fontFamily: customerTheme.v4.fontBodySemi, fontSize: 17 },
   sectionTitle: { color: customerTheme.v4.text, fontFamily: customerTheme.v4.fontDisplay, fontSize: 22, marginTop: 4 },
   ratingSummary: { alignItems: 'center', flexDirection: 'row', gap: 14 },
@@ -254,7 +285,9 @@ const styles = StyleSheet.create({
   gallery: { gap: 10 },
   galleryImage: { borderRadius: 18, height: 120, width: 120 },
   list: { gap: 10 },
-  scheduleRow: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', minHeight: 34 },
-  scheduleDay: { color: customerTheme.colors.text, fontSize: 13, fontWeight: '600' },
-  scheduleTime: { color: customerTheme.colors.textSecondary, fontSize: 13 },
+  scheduleRow: { alignItems: 'flex-start', flexDirection: 'row', gap: 16, justifyContent: 'space-between', minHeight: 44, paddingVertical: 10 },
+  scheduleDivider: { borderBottomColor: customerTheme.v4.border, borderBottomWidth: 1 },
+  scheduleDay: { color: customerTheme.v4.text, flex: 1, fontFamily: customerTheme.v4.fontBodySemi, fontSize: 14, lineHeight: 20 },
+  scheduleTimes: { alignItems: 'flex-end', gap: 5 },
+  scheduleTime: { color: customerTheme.v4.textMuted, fontFamily: customerTheme.v4.fontBody, fontSize: 14, lineHeight: 20 },
 });
