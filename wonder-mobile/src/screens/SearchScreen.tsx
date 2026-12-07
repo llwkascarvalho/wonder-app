@@ -22,9 +22,11 @@ export function SearchScreen() {
   const navigation = useNavigation<SearchScreenNavigationProp>();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const desktop = width >= 900;
+  const desktop = width >= 1180;
   const tablet = width >= 640;
-  const gutter = desktop ? 76 : tablet ? 32 : 20;
+  const gutter = desktop ? 20 : tablet ? 32 : 20;
+  const sidebarWidth = width >= 900 ? (width >= 1280 ? 272 : 248) : 0;
+  const searchFieldWidth = Math.min(720, Math.max(0, width - sidebarWidth - gutter * 2));
   const categoryColumns = desktop ? 4 : tablet ? 3 : 2;
   const categoryGap = 12;
   const estimatedContentWidth = Math.min(width, 1120) - (gutter * 2);
@@ -82,16 +84,16 @@ export function SearchScreen() {
 
   return (
     <ScrollView ref={scrollRef} style={styles.screen} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
-      <View style={[styles.hero, { paddingTop: desktop ? 44 : Math.max(insets.top, 56), paddingHorizontal: desktop ? 76 : tablet ? 32 : 20 }]}>
+      <View style={[styles.hero, { paddingTop: desktop ? 44 : Math.max(insets.top, 56) }]}>
         <HeroGlows desktop={desktop} />
-        <View style={styles.intro}>
+        <View style={[styles.intro, styles.heroContent, tablet && styles.heroContentTablet, desktop && styles.heroContentDesktop]}>
           <Text style={styles.title}>{categoriaAtual?.nome || (mostrandoResultados ? 'Resultados' : 'Buscar')}</Text>
           <Text style={styles.description}>{mostrandoResultados
             ? `${prestadores.length} ${prestadores.length === 1 ? 'resultado encontrado' : 'resultados encontrados'}.`
             : 'Encontre serviços e estabelecimentos.'}</Text>
         </View>
 
-        <View style={styles.searchField}>
+          <View style={[styles.searchField, { width: searchFieldWidth }]}>
           <MaterialIcons name="search" size={22} color={customerTheme.v4.primary} />
           <TextInput
             accessibilityLabel="Buscar por nome ou serviço"
@@ -209,17 +211,21 @@ const styles = StyleSheet.create({
   screen: { backgroundColor: customerTheme.v4.bg, flex: 1 },
   scrollContent: { flexGrow: 1 },
   hero: { backgroundColor: customerTheme.v4.primary, overflow: 'hidden', paddingBottom: 56 },
+  heroContent: { alignSelf: 'center', maxWidth: 1104, paddingHorizontal: 20, width: '100%' },
+  heroContentTablet: { paddingHorizontal: 32 },
+  heroContentDesktop: { paddingHorizontal: 20 },
   sheet: { backgroundColor: customerTheme.v4.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28, flex: 1, marginTop: -28, paddingTop: 24 },
   sheetDesktop: { borderTopLeftRadius: 40, borderTopRightRadius: 40, marginTop: -40, paddingTop: 40 },
   container: {
-    alignSelf: 'center', flexGrow: 1, gap: 22, maxWidth: 1120, paddingBottom: 150, width: '100%',
+    alignSelf: 'center', flexGrow: 1, gap: 22, maxWidth: 1104, paddingBottom: 150, width: '100%',
   },
   intro: { gap: 6 },
   title: { color: '#FFF', fontFamily: customerTheme.v4.fontDisplay, fontSize: 34, lineHeight: 38 },
   description: { color: '#FFF', fontFamily: customerTheme.v4.fontBody, fontSize: 17 },
   searchField: {
-    alignItems: 'center', backgroundColor: '#FFF', borderRadius: 28,
-    flexDirection: 'row', gap: 12, height: 56, marginTop: 20, paddingHorizontal: 20, ...customerTheme.shadow,
+    alignItems: 'center', alignSelf: 'center', backgroundColor: '#FFF', borderRadius: 28,
+    flexDirection: 'row', gap: 12, height: 56, marginTop: 20, maxWidth: 720,
+    paddingHorizontal: 20, ...customerTheme.shadow,
   },
   searchInput: { color: customerTheme.v4.text, flex: 1, fontFamily: customerTheme.v4.fontBody, fontSize: 16, height: 56 },
   exploreSection: { gap: 12 },
