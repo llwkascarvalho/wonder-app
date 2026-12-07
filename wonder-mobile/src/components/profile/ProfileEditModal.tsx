@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as ImagePicker from 'expo-image-picker';
 import { Modal, Platform, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { theme } from '../../styles/theme';
 import { customerTheme } from '../../styles/customerTheme';
@@ -31,6 +32,8 @@ export function ProfileEditModal({
   const pickerRequest = useRef(0);
   const [error, setError] = useState('');
   const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const customerCompact = appearance === 'customer' && width < 640;
 
   useEffect(() => {
     if (visible) {
@@ -95,9 +98,11 @@ export function ProfileEditModal({
 
   return (
     <Modal transparent animationType="fade" visible={visible} onRequestClose={() => { if (!loading && !busy.current) onClose(); }}>
-      <View style={[styles.overlay, appearance === 'customer' && styles.customerOverlay]}>
+      <View style={[styles.overlay, appearance === 'customer' && styles.customerOverlay,
+        customerCompact && [styles.customerOverlayCompact, { paddingBottom: Math.max(12, insets.bottom + 8) }],
+        appearance === 'customer' && !customerCompact && styles.customerOverlayWide]}>
         <View style={[styles.content, appearance === 'customer' && styles.customerContent]}>
-          {appearance === 'customer' && width < 640 ? <View style={styles.handle} /> : null}
+          {customerCompact ? <View style={styles.handle} /> : null}
           <ScrollView contentContainerStyle={styles.fields} keyboardShouldPersistTaps="handled">
             <Text style={[styles.title, appearance === 'customer' && styles.customerTitle]}>Editar perfil</Text>
             {appearance === 'customer' ? (
@@ -150,7 +155,7 @@ const styles = StyleSheet.create({
     width: '100%',
     maxHeight: '90%',
   },
-  fields: { gap: theme.spacing.md, minWidth: 0, width: '100%' },
+  fields: { gap: theme.spacing.md, minWidth: 0, paddingHorizontal: 4, paddingVertical: 2, width: '100%' },
   title: {
     color: theme.colors.text,
     fontSize: theme.fontSize.xl,
@@ -166,9 +171,11 @@ const styles = StyleSheet.create({
     gap: theme.spacing.sm,
     justifyContent: 'flex-end',
   },
-  customerOverlay: { backgroundColor: 'rgba(46, 10, 87, 0.62)', justifyContent: 'flex-end', padding: 0 },
+  customerOverlay: { backgroundColor: 'rgba(46, 10, 87, 0.62)' },
+  customerOverlayCompact: { justifyContent: 'flex-end', paddingHorizontal: 16, paddingTop: 16 },
+  customerOverlayWide: { justifyContent: 'center', padding: 24 },
   customerContent: {
-    alignSelf: 'center', borderTopLeftRadius: 28, borderTopRightRadius: 28,
+    alignSelf: 'center', borderRadius: 28,
     gap: 14, maxHeight: '90%', maxWidth: 560, minWidth: 0, padding: 20, width: '100%',
     ...customerTheme.shadow,
   },

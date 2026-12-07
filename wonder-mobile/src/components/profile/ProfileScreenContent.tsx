@@ -21,10 +21,12 @@ type ProfileScreenContentProps = {
   children?: ReactNode;
   onSignOut: () => Promise<void>;
   appearance?: 'default' | 'customer';
+  compactSignOutOnWide?: boolean;
 };
 
 export function ProfileScreenContent({
   title = 'Perfil', subtitle = 'Informações da sua conta.', children, onSignOut, appearance = 'default',
+  compactSignOutOnWide = false,
 }: ProfileScreenContentProps) {
   const { usuario: profile, loading, error, retryProfile, isDemoSession, updateProfile } = useAuth();
   const [editing, setEditing] = useState(false);
@@ -35,7 +37,7 @@ export function ProfileScreenContent({
   useResetScrollOnFocus(scrollRef);
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const desktop = width >= 900;
+  const desktop = width >= 1180;
 
   async function handleSave(payload: UserProfileUpdate) {
     if (savingRef.current) return;
@@ -81,10 +83,12 @@ export function ProfileScreenContent({
           refreshControl={isDemoSession ? undefined : <RefreshControl refreshing={loading} onRefresh={retryProfile} />}
           showsVerticalScrollIndicator={false}
         >
-          <View style={[customerStyles.hero, { paddingTop: desktop ? 44 : Math.max(insets.top, 56), paddingHorizontal: desktop ? 76 : 20 }]}>
+          <View style={[customerStyles.hero, { paddingTop: desktop ? 44 : Math.max(insets.top, 56) }]}>
             <HeroGlows desktop={desktop} />
-            <Text style={customerStyles.title}>{title}</Text>
-            <Text style={customerStyles.subtitle}>{subtitle}</Text>
+            <View style={customerStyles.heroContent}>
+              <Text style={customerStyles.title}>{title}</Text>
+              <Text style={customerStyles.subtitle}>{subtitle}</Text>
+            </View>
           </View>
           <View style={[customerStyles.sheet, desktop && customerStyles.sheetDesktop]}>
           <View style={[customerStyles.container, desktop && customerStyles.containerDesktop]}>
@@ -130,9 +134,14 @@ export function ProfileScreenContent({
           ) : null}
           {error ? <Text style={customerStyles.error}>{error}</Text> : null}
           {children}
-          <Pressable accessibilityRole="button" onPress={onSignOut} style={customerStyles.signOut}>
-            <Text style={customerStyles.signOutText}>Sair da conta</Text>
-          </Pressable>
+          <View style={[customerStyles.signOutContainer,
+            compactSignOutOnWide && width >= 640 && customerStyles.signOutContainerCompact,
+            compactSignOutOnWide && width >= 900 && customerStyles.signOutContainerDesktop]}>
+            <Pressable accessibilityRole="button" onPress={onSignOut} style={customerStyles.signOut}>
+              <MaterialIcons name="logout" size={19} color={customerTheme.v4.danger} />
+              <Text style={customerStyles.signOutText}>Sair da conta</Text>
+            </Pressable>
+          </View>
           </View>
           </View>
         </ScrollView>
@@ -197,6 +206,7 @@ const customerStyles = StyleSheet.create({
   screen: { backgroundColor: customerTheme.v4.bg, flex: 1 },
   scroll: { flexGrow: 1 },
   hero: { backgroundColor: customerTheme.v4.primary, minHeight: 176, overflow: 'hidden', paddingBottom: 56 },
+  heroContent: { alignSelf: 'center', maxWidth: 1104, paddingHorizontal: 20, width: '100%' },
   sheet: { backgroundColor: customerTheme.v4.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28, flex: 1, marginTop: -28, paddingTop: 20 },
   sheetDesktop: { borderTopLeftRadius: 40, borderTopRightRadius: 40, marginTop: -40, paddingTop: 40 },
   container: {
@@ -234,6 +244,10 @@ const customerStyles = StyleSheet.create({
     color: customerTheme.v4.text, fontFamily: customerTheme.v4.fontBodySemi, fontSize: 16,
   },
   error: { color: customerTheme.colors.danger, fontSize: 12, lineHeight: 17 },
-  signOut: { alignItems: 'center', backgroundColor: '#FDE3E5', borderRadius: 28, height: 52, justifyContent: 'center' },
+  signOutContainer: { width: '100%' },
+  signOutContainerCompact: { alignSelf: 'center', maxWidth: 180 },
+  signOutContainerDesktop: { alignSelf: 'flex-end' },
+  signOut: { alignItems: 'center', backgroundColor: '#FDE3E5', borderRadius: 28, flexDirection: 'row', gap: 8,
+    height: 52, justifyContent: 'center', width: '100%' },
   signOutText: { color: customerTheme.v4.danger, fontFamily: customerTheme.v4.fontBodySemi, fontSize: 16 },
 });

@@ -9,6 +9,7 @@ type MonthlyAvailabilityCalendarProps = {
   dataSelecionada: string | null;
   allowUnavailableSelection?: boolean;
   variant?: 'default' | 'customer';
+  compact?: boolean;
   onChangeMes: (mes: string) => void;
   onSelectDate: (data: string) => void;
 };
@@ -57,6 +58,7 @@ export function MonthlyAvailabilityCalendar({
   dataSelecionada,
   allowUnavailableSelection = false,
   variant = 'default',
+  compact = false,
   onChangeMes,
   onSelectDate,
 }: MonthlyAvailabilityCalendarProps) {
@@ -72,22 +74,23 @@ export function MonthlyAvailabilityCalendar({
   ];
 
   return (
-    <View style={[styles.container, customer && styles.customerContainer]}>
+    <View style={[styles.container, customer && styles.customerContainer, customer && compact && styles.customerCompactContainer]}>
       <View style={styles.header}>
         <Pressable
           accessibilityRole="button"
           onPress={() => onChangeMes(shiftMonth(mes, -1))}
-          style={[styles.monthButton, customer && styles.customerMonthButton]}
+          style={[styles.monthButton, customer && styles.customerMonthButton, customer && compact && styles.customerCompactMonthButton]}
         >
           <Text style={[styles.monthButtonText, customer && styles.customerMonthButtonText]}>{'‹'}</Text>
         </Pressable>
 
-        <Text style={[styles.monthTitle, customer && styles.customerMonthTitle]}>{monthLabel(mes)}</Text>
+        <Text style={[styles.monthTitle, customer && styles.customerMonthTitle,
+          customer && compact && styles.customerCompactMonthTitle]}>{monthLabel(mes)}</Text>
 
         <Pressable
           accessibilityRole="button"
           onPress={() => onChangeMes(shiftMonth(mes, 1))}
-          style={[styles.monthButton, customer && styles.customerMonthButton]}
+          style={[styles.monthButton, customer && styles.customerMonthButton, customer && compact && styles.customerCompactMonthButton]}
         >
           <Text style={[styles.monthButtonText, customer && styles.customerMonthButtonText]}>{'›'}</Text>
         </Pressable>
@@ -95,7 +98,8 @@ export function MonthlyAvailabilityCalendar({
 
       <View style={styles.weekGrid}>
         {WEEK_DAYS.map((day) => (
-          <Text key={day} style={[styles.weekDay, customer && styles.customerWeekDay]}>
+          <Text key={day} style={[styles.weekDay, customer && styles.customerWeekDay,
+            customer && compact && styles.customerCompactWeekDay]}>
             {customer ? day.slice(0, 1) : day}
           </Text>
         ))}
@@ -104,7 +108,8 @@ export function MonthlyAvailabilityCalendar({
       <View style={styles.daysGrid}>
         {cells.map((day, index) => {
           if (day === null) {
-            return <View key={`empty-${index}`} style={[styles.dayCell, customer && styles.customerDayCell]} />;
+            return <View key={`empty-${index}`} style={[styles.dayCell, customer && styles.customerDayCell,
+              customer && compact && styles.customerCompactDayCell]} />;
           }
 
           const dateKey = formatDate(year, month, day);
@@ -122,6 +127,7 @@ export function MonthlyAvailabilityCalendar({
               style={[
                 styles.dayCell,
                 customer && styles.customerDayCell,
+                customer && compact && styles.customerCompactDayCell,
                 styles.dayButton,
                 customer && styles.customerDayButton,
                 isAvailable && styles.dayAvailable,
@@ -136,6 +142,7 @@ export function MonthlyAvailabilityCalendar({
                 style={[
                   styles.dayText,
                   customer && styles.customerDayText,
+                  customer && compact && styles.customerCompactDayText,
                   isAvailable && styles.dayAvailableText,
                   customer && isAvailable && styles.customerDayAvailableText,
                   disabled && styles.dayDisabledText,
@@ -166,6 +173,7 @@ const styles = StyleSheet.create({
     width: '100%',
     ...customerTheme.shadow,
   },
+  customerCompactContainer: { borderRadius: 20, gap: 10, maxWidth: 360, padding: 12 },
   header: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -189,6 +197,7 @@ const styles = StyleSheet.create({
     height: 40,
     width: 40,
   },
+  customerCompactMonthButton: { height: 34, width: 34 },
   customerMonthButtonText: {
     color: customerTheme.v4.primary,
     fontSize: 24,
@@ -203,6 +212,7 @@ const styles = StyleSheet.create({
     color: customerTheme.v4.text,
     fontFamily: customerTheme.v4.fontDisplay, fontSize: 20,
   },
+  customerCompactMonthTitle: { fontSize: 16, lineHeight: 20 },
   weekGrid: {
     flexDirection: 'row',
   },
@@ -217,6 +227,7 @@ const styles = StyleSheet.create({
     color: customerTheme.v4.textMuted,
     fontFamily: customerTheme.v4.fontBodySemi, fontSize: 14,
   },
+  customerCompactWeekDay: { fontSize: 12 },
   daysGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -232,6 +243,7 @@ const styles = StyleSheet.create({
     aspectRatio: undefined,
     height: 44,
   },
+  customerCompactDayCell: { height: 36 },
   dayButton: {
     borderRadius: theme.borderRadius.pill,
   },
@@ -267,6 +279,7 @@ const styles = StyleSheet.create({
     color: customerTheme.v4.text,
     fontFamily: customerTheme.v4.fontBodySemi, fontSize: 16,
   },
+  customerCompactDayText: { fontSize: 14 },
   dayAvailableText: {
     color: theme.colors.primary,
   },

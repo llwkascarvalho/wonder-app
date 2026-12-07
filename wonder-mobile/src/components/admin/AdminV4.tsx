@@ -22,7 +22,7 @@ export function AdminPage({ title, subtitle, back, search, onSearch, searchPlace
     refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} /> : undefined}>
     <View style={[s.hero, { paddingTop: Math.max(20, insets.top + 20) }, desktop && s.heroDesktop]}>
       <HeroGlows desktop={desktop} />
-      <View style={[s.wrap, { maxWidth: contentWidth + (desktop ? 64 : 40) }]}>
+      <View style={[s.wrap, { maxWidth: desktop ? 1104 : contentWidth + 40 }]}>
         {back ? <Pressable accessibilityRole="button" accessibilityLabel="Voltar" onPress={back} style={s.back}>
           <Ionicons name="chevron-back" size={24} color="#fff" />
         </Pressable> : null}
@@ -80,8 +80,8 @@ export const adminV4 = StyleSheet.create({
 
 const s = StyleSheet.create({
   page: { flex: 1, backgroundColor: A.bg }, pageContent: { flexGrow: 1 },
-  hero: { backgroundColor: A.primary, paddingBottom: 56, overflow: 'hidden', minHeight: 170 },
-  heroDesktop: { minHeight: 200, paddingBottom: 68 },
+  hero: { backgroundColor: A.primary, paddingBottom: 56, overflow: 'hidden' },
+  heroDesktop: { paddingBottom: 68 },
   wrap: { width: '100%', alignSelf: 'center', paddingHorizontal: 20 },
   title: { color: '#fff', fontFamily: A.fontDisplay, fontSize: 34, lineHeight: 39, marginTop: 6 },
   titleWithBack: { fontSize: 27, lineHeight: 33 },
