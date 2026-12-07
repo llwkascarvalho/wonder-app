@@ -112,7 +112,8 @@ export function AppointmentsScreen() {
   const navigation = useNavigation<any>();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const desktop = width >= 900;
+  const desktop = width >= 1180;
+  const tablet = width >= 640;
   const [activeTab, setActiveTab] = useState<AgendaTab>('proximos');
   const [agendamentos, setAgendamentos] = useState<AgendamentoEnriquecido[]>([]);
   const [carregando, setCarregando] = useState(true);
@@ -232,9 +233,9 @@ export function AppointmentsScreen() {
 
   return (
     <View style={styles.screen}>
-      <View style={[styles.hero, { paddingTop: desktop ? 44 : Math.max(insets.top, 56), paddingHorizontal: desktop ? 76 : 20 }]}>
+      <View style={[styles.hero, { paddingTop: desktop ? 44 : Math.max(insets.top, 56) }]}>
         <HeroGlows desktop={desktop} />
-        <View style={styles.intro}>
+        <View style={[styles.intro, styles.heroContent]}>
           <Text style={styles.title}>Agendamentos</Text>
           <Text style={styles.subtitle}>Acompanhe seus horários.</Text>
         </View>
@@ -268,7 +269,8 @@ export function AppointmentsScreen() {
                 <View style={styles.emptyIcon}><MaterialIcons name="event-busy" size={26} color={customerTheme.colors.brand} /></View>
                 <Text style={styles.emptyTitle}>Nenhum agendamento por aqui</Text>
                 <Text style={styles.emptyText}>Quando você agendar um serviço, ele aparecerá nesta lista.</Text>
-                <Pressable accessibilityRole="button" onPress={() => navigation.navigate('Search')} style={styles.primaryAction}>
+                <Pressable accessibilityRole="button" onPress={() => navigation.navigate('Search')}
+                  style={[styles.primaryAction, tablet && styles.primaryActionWide]}>
                   <Text style={styles.primaryActionText}>Buscar serviços</Text>
                 </Pressable>
               </View>
@@ -453,10 +455,11 @@ const styles = StyleSheet.create({
   screen: { backgroundColor: customerTheme.v4.bg, flex: 1 },
   loading: { alignItems: 'center', backgroundColor: customerTheme.v4.bg, flex: 1, justifyContent: 'center' },
   hero: { backgroundColor: customerTheme.v4.primary, height: 176, overflow: 'hidden' },
+  heroContent: { alignSelf: 'center', maxWidth: 1104, paddingHorizontal: 20, width: '100%' },
   sheet: { backgroundColor: customerTheme.v4.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28, flex: 1, marginTop: -28, paddingTop: 20 },
   sheetDesktop: { borderTopLeftRadius: 40, borderTopRightRadius: 40, marginTop: -40, paddingTop: 40 },
   container: { alignSelf: 'center', flex: 1, gap: 14, maxWidth: 560, paddingHorizontal: 20, width: '100%' },
-  containerDesktop: { maxWidth: 1100, paddingHorizontal: 76 },
+  containerDesktop: { maxWidth: 1104, paddingHorizontal: 20 },
   intro: { gap: 6 },
   title: { color: '#FFF', fontFamily: customerTheme.v4.fontDisplay, fontSize: 34, lineHeight: 38 },
   subtitle: { color: '#FFF', fontFamily: customerTheme.v4.fontBody, fontSize: 17 },
@@ -473,6 +476,7 @@ const styles = StyleSheet.create({
   emptyTitle: { color: customerTheme.v4.text, fontFamily: customerTheme.v4.fontDisplay, fontSize: 24, lineHeight: 28, textAlign: 'center' },
   emptyText: { color: customerTheme.v4.textMuted, fontFamily: customerTheme.v4.fontBody, fontSize: 16, lineHeight: 22, textAlign: 'center' },
   primaryAction: { alignItems: 'center', backgroundColor: customerTheme.v4.primary, borderRadius: 28, height: 56, justifyContent: 'center', marginTop: 12, width: '100%' },
+  primaryActionWide: { maxWidth: 260 },
   primaryActionText: { color: '#FFF', fontFamily: customerTheme.v4.fontBodySemi, fontSize: 17 },
   appointmentCard: { backgroundColor: '#FFF', borderRadius: 24, gap: 12, overflow: 'visible', padding: 16, ...appointmentShadow },
   summary: { alignItems: 'center', flexDirection: 'row', gap: 12, minHeight: 58 },

@@ -76,6 +76,7 @@ export function AdminProviderDetailsScreen() {
   const route = useRoute<Route>();
   const navigation = useNavigation<Navigation>();
   const { width } = useWindowDimensions();
+  const compactModal = width < 640;
   const [prestador, setPrestador] = useState<AdminPrestadorDetalhe | null>(null);
   const [responsavel, setResponsavel] = useState<AdminUsuario | null>(null);
   const [sucesso, setSucesso] = useState('');
@@ -104,6 +105,10 @@ export function AdminProviderDetailsScreen() {
     () => (prestador ? getAdminProviderStatusActions(prestador.status) : []),
     [prestador]
   );
+  const orderedStatusActions = useMemo(() => [...statusActions].sort((left, right) => {
+    const order = { outline: 0, danger: 1, primary: 2 };
+    return order[left.variant] - order[right.variant];
+  }), [statusActions]);
 
   const load = useCallback(async () => {
     setError('');
@@ -244,12 +249,14 @@ export function AdminProviderDetailsScreen() {
 
         {error ? <AdminMessage danger>{error}</AdminMessage> : null}
 
-        {statusActions.length ? (
-          <View style={styles.actions}>
-            {statusActions.filter(action => width >= 900 || prestador.status !== 'pendente' || action.status === 'rascunho').map((action) => <AdminAction key={`${prestador.status}-${action.status}`}
-              label={savingStatus === action.status ? 'Salvando…' : action.label}
-              kind={action.variant === 'outline' ? 'secondary' : action.variant}
-              disabled={savingStatus !== null} onPress={() => requestStatusUpdate(action)} />)}
+        {orderedStatusActions.length ? (
+          <View style={[styles.actions, width < 640 && styles.actionsCompact]}>
+            {orderedStatusActions.map((action) => <View key={`${prestador.status}-${action.status}`}
+              style={[styles.statusAction, width < 640 && styles.statusActionCompact]}>
+              <AdminAction compact label={savingStatus === action.status ? 'Salvando…' : action.label}
+                kind={action.variant === 'outline' ? 'secondary' : action.variant}
+                disabled={savingStatus !== null} onPress={() => requestStatusUpdate(action)} />
+            </View>)}
           </View>
         ) : (
           <View style={adminV4.card}>
@@ -257,12 +264,6 @@ export function AdminProviderDetailsScreen() {
           </View>
         )}
       </AdminPage>
-
-      {width < 900 && prestador.status === 'pendente' ? <View style={styles.bottomBar}>
-        {statusActions.filter(action => action.status === 'rejeitado' || action.status === 'ativo').map(action =>
-          <View key={action.status} style={styles.bottomAction}><AdminAction label={action.status === 'ativo' ? 'Aceitar' : 'Recusar'}
-            kind={action.variant === 'danger' ? 'danger' : 'primary'} disabled={savingStatus !== null} onPress={() => requestStatusUpdate(action)} /></View>)}
-      </View> : null}
 
       <Modal visible={!!sucesso} transparent animationType="fade" onRequestClose={() => { setSucesso(''); navigation.goBack(); }}>
         <View style={styles.successBackdrop}><View style={styles.successDialog}>
@@ -285,9 +286,9 @@ export function AdminProviderDetailsScreen() {
         </View></View>
       </Modal>
 
-      <Modal transparent visible={noteModalAction !== null} animationType="fade">
-        <View style={styles.modalBackdrop}>
-          <View style={styles.modalContent}>
+      <Modal transparent visible={noteModalAction !== null} animationType={compactModal ? 'slide' : 'fade'}>
+        <View style={[styles.modalBackdrop, !compactModal && styles.modalBackdropWide]}>
+          <View style={[styles.modalContent, !compactModal && styles.modalContentWide]}>
             <Text style={styles.modalTitle}>
               {noteModalAction === 'rascunho' ? 'Solicitar correcao' : 'Rejeitar cadastro'}
             </Text>
@@ -331,10 +332,6 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: A.bg },
-  bottomBar: { position: 'absolute', bottom: 0, left: 0, right: 0, flexDirection: 'row', gap: 12,
-    backgroundColor: '#fff', padding: 20, shadowColor: A.primaryDeep, shadowOffset: { width: 0, height: -6 },
-    shadowOpacity: .1, shadowRadius: 20, elevation: 8 },
-  bottomAction: { flex: 1 },
   identity: { alignItems: 'center', gap: 10 },
   avatar: {
     alignSelf: 'center',
@@ -394,13 +391,17 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.sm,
     lineHeight: 20,
   },
-  actions: { gap: 10 },
+  actions: { alignSelf: 'flex-end', flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'flex-end' },
+  actionsCompact: { alignSelf: 'stretch', flexDirection: 'column' },
+  statusAction: { width: 176 },
+  statusActionCompact: { width: '100%' },
   modalBackdrop: {
     alignItems: 'center',
     backgroundColor: 'rgba(46,10,87,0.62)',
     flex: 1,
     justifyContent: 'flex-end',
   },
+  modalBackdropWide: { justifyContent: 'center', padding: 24 },
   modalContent: {
     backgroundColor: theme.colors.surface,
     borderTopLeftRadius: 28,
@@ -412,6 +413,7 @@ const styles = StyleSheet.create({
     maxWidth: 520,
     alignSelf: 'center',
   },
+  modalContentWide: { borderBottomLeftRadius: 28, borderBottomRightRadius: 28, padding: 24 },
   modalTitle: {
     color: theme.colors.text,
     fontSize: theme.fontSize.lg,

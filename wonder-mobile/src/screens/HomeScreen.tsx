@@ -54,8 +54,8 @@ export function HomeScreen() {
   const { width } = useWindowDimensions();
   const { usuario } = useAuth();
   const { unreadCount } = useNotifications();
-  const tablet = width >= 640, desktop = width >= 900, wide = width >= 1280;
-  const gutter = desktop ? 40 : tablet ? 32 : 20;
+  const tablet = width >= 640, desktop = width >= 1180, wide = width >= 1280;
+  const gutter = desktop ? 20 : tablet ? 32 : 20;
   const [categorias, setCategorias] = useState<Categoria[]>([]);
   const [categoriaSelecionada, setCategoriaSelecionada] = useState<number | null>(null);
   const [prestadores, setPrestadores] = useState<ProviderCardModel[]>([]);
@@ -105,7 +105,7 @@ export function HomeScreen() {
     <ScrollView ref={scrollRef} contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
       <View style={[styles.hero, { paddingTop: Math.max(insets.top, desktop ? 44 : tablet ? 28 : 20), paddingBottom: desktop ? 76 : 56 }]}>
         <HeroGlows desktop={desktop} />
-        <View style={[styles.wrap, { paddingHorizontal: gutter, maxWidth: desktop ? 1120 : 784 }]}>
+        <View style={[styles.wrap, { paddingHorizontal: gutter, maxWidth: desktop ? 1104 : 784 }]}>
           <View style={styles.heroTop}>
             <View style={styles.avatar}>{fotoPerfil ? <Image source={{ uri: fotoPerfil }} style={styles.fill} /> : <Text style={styles.avatarText}>{name[0].toUpperCase()}</Text>}</View>
             <View style={styles.identity}><Text style={styles.greeting}>Olá, {name}!</Text><Text style={styles.role}>Cliente Wonder</Text></View>
@@ -119,7 +119,7 @@ export function HomeScreen() {
         </View>
       </View>
       <View style={[styles.sheet, { borderTopLeftRadius: desktop ? 40 : 28, borderTopRightRadius: desktop ? 40 : 28, marginTop: desktop ? -40 : -28, paddingTop: desktop ? 36 : 24, paddingBottom: desktop ? 72 : 150 }]}>
-        <View style={[styles.wrap, styles.sections, { paddingHorizontal: gutter, maxWidth: desktop ? 1120 : 784, gap: desktop ? 36 : 22 }]}>
+        <View style={[styles.wrap, styles.sections, { paddingHorizontal: gutter, maxWidth: desktop ? 1104 : 784, gap: desktop ? 36 : 22 }]}>
           {carregandoCategorias && carregandoPrestadores ? <CustomerHomeSkeleton /> : <>
             <View>
               <SectionTitle title="Categorias" action="Ver todas" onAction={() => tabs?.navigate('Search', { screen: 'SearchHome' })} />

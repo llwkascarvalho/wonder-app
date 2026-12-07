@@ -70,6 +70,7 @@ function scheduleErrorMessage(error: unknown) {
 export function ProviderProfileScreen() {
   const { usuario, signOut } = useAuth();
   const { width } = useWindowDimensions();
+  const wideLayout = width >= 1180;
   const [prestador, setPrestador] = useState<Prestador | null>(null);
   const [categorias, setCategorias] = useState<Categoria[]>([]);
   const [categoriasAtivas, setCategoriasAtivas] = useState<Categoria[]>([]);
@@ -438,6 +439,7 @@ export function ProviderProfileScreen() {
       subtitle="Gerencie seus dados e serviços."
       appearance="customer"
       onSignOut={signOut}
+      compactSignOutOnWide
     >
       {loading ? (
       <LoadingIndicator text="Carregando dados do estabelecimento..." />
@@ -451,8 +453,8 @@ export function ProviderProfileScreen() {
           <Button appearance="customer" title="Tentar novamente" onPress={loadProviderProfile} />
         </Card>
       ) : (
-        <View style={[styles.profileLayout, width >= 900 && styles.profileLayoutDesktop]}>
-          <View style={[styles.profileColumn, width >= 900 && styles.profileColumnDesktop]}>
+        <View style={[styles.profileLayout, wideLayout && styles.profileLayoutDesktop]}>
+          <View style={[styles.profileColumn, wideLayout && styles.profileColumnDesktop]}>
           <Text style={styles.sectionTitle}>Estabelecimento</Text>
           <Card appearance="customer" style={styles.detailsCard}>
             <View style={styles.cardHeader}>
@@ -556,7 +558,7 @@ export function ProviderProfileScreen() {
           {error ? <Text style={styles.error}>{error}</Text> : null}
 
           </View>
-          <View style={[styles.profileColumn, width >= 900 && styles.profileColumnDesktop]}>
+          <View style={[styles.profileColumn, wideLayout && styles.profileColumnDesktop]}>
 
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Categorias</Text>

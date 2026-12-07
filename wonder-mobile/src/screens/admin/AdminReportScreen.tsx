@@ -89,7 +89,7 @@ export function AdminReportScreen() {
         <TextInput accessibilityLabel="Data inicial" placeholder="Início" placeholderTextColor={A.textMuted} value={inicioManual} onChangeText={setInicioManual} style={styles.dateInput} />
         <TextInput accessibilityLabel="Data final" placeholder="Fim" placeholderTextColor={A.textMuted} value={fimManual} onChangeText={setFimManual} style={styles.dateInput} />
       </View>
-      <AdminAction label="Aplicar período" compact onPress={() => { void carregar(); }} />
+      <View style={styles.applyAction}><AdminAction label="Aplicar período" compact onPress={() => { void carregar(); }} /></View>
     </View> : null}
     {erro ? <AdminMessage danger>{erro}</AdminMessage> : null}
     <View style={[adminV4.card, styles.metrics]}>
@@ -125,6 +125,7 @@ const styles = StyleSheet.create({
   monthButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: A.field, alignItems: 'center', justifyContent: 'center' },
   month: { color: A.text, fontFamily: A.fontDisplay, fontSize: 19, textTransform: 'capitalize' },
   chips: { gap: 10, paddingVertical: 2 }, custom: { gap: 12 }, customInputs: { flexDirection: 'row', gap: 10 },
+  applyAction: { alignSelf: 'flex-end', maxWidth: 180, width: '100%' },
   dateInput: { flex: 1, minWidth: 0, height: 52, borderRadius: 16, paddingHorizontal: 12, backgroundColor: A.field,
     color: A.text, fontFamily: A.fontBody, fontSize: 15 },
   metrics: { flexDirection: 'row', padding: 0 }, metric: { flex: 1, gap: 2, padding: 18 },

@@ -45,7 +45,8 @@ export function ProfileScreen() {
     : () => navigation.navigate('ProviderOnboarding');
 
   return (
-    <ProfileScreenContent appearance="customer" title="Meu perfil" subtitle="Gerencie seus dados pessoais." onSignOut={signOut}>
+    <ProfileScreenContent appearance="customer" title="Meu perfil" subtitle="Gerencie seus dados pessoais."
+      onSignOut={signOut} compactSignOutOnWide>
       <View style={styles.providerCard}>
         <View style={styles.providerHeading}>
           <View style={styles.providerIcon}><MaterialIcons name="storefront" size={26} color={customerTheme.v4.primary} /></View>

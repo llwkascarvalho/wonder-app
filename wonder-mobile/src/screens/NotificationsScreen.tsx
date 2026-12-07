@@ -49,6 +49,7 @@ export function NotificationsScreen() {
   const insets = useSafeAreaInsets();
   const { width: viewportWidth } = useWindowDimensions();
   const desktop = viewportWidth >= 900;
+  const wideLayout = viewportWidth >= 1180;
   const tablet = viewportWidth >= 640;
   const { refreshUnreadCount, unreadCount } = useNotifications();
   const [filtro, setFiltro] = useState<FiltroNotificacao>('todas');
@@ -159,22 +160,25 @@ export function NotificationsScreen() {
     <View style={styles.screen}>
       <View style={[styles.hero, desktop && styles.heroDesktop, { paddingTop: desktop ? 44 : Math.max(insets.top, 56) }]}>
         <HeroGlows desktop={desktop} />
-        <Text style={[styles.heroTitle, desktop && styles.heroTitleDesktop]}>Notificações</Text>
-        <Text style={styles.heroSubtitle}>
-          {unreadCount > 0 ? `${unreadCount} ${unreadCount === 1 ? 'aviso novo' : 'avisos novos'} para você.` : 'Você está em dia com seus avisos.'}
-        </Text>
+        <View style={[styles.heroContent, tablet && styles.heroContentTablet, desktop && styles.heroContentDesktop]}>
+          <Text style={styles.heroTitle}>Notificações</Text>
+          <Text style={styles.heroSubtitle}>
+            {unreadCount > 0 ? `${unreadCount} ${unreadCount === 1 ? 'aviso novo' : 'avisos novos'} para você.` : 'Você está em dia com seus avisos.'}
+          </Text>
+        </View>
       </View>
-      <View style={[styles.sheetContainer, desktop && styles.sheetDesktop]}>
+      <View style={[styles.sheetContainer, wideLayout && styles.sheetDesktop]}>
+      <View style={[styles.sheetInner, wideLayout && styles.sheetInnerDesktop]}>
       <FlatList
         ref={listRef}
         style={styles.list}
         data={itensLista}
         keyExtractor={(item, index) => item.tipo === 'grupo' ? `grupo-${item.titulo}` : `notificacao-${item.notificacao.id}-${index}`}
-        contentContainerStyle={[styles.content, tablet && styles.contentTablet, desktop && styles.contentDesktop]}
+        contentContainerStyle={[styles.content, tablet && styles.contentTablet, wideLayout && styles.contentDesktop]}
         refreshControl={<RefreshControl refreshing={atualizando} onRefresh={handleRefresh} tintColor={V4.primary} />}
         ListHeaderComponent={(
           <View style={styles.headerContent}>
-            {!desktop ? filtros : null}
+            {!wideLayout ? filtros : null}
             {carregando ? <LoadingIndicator text="Carregando avisos..." /> : erro ? (
               <View style={styles.feedbackCard}>
                 <MaterialIcons name="cloud-off" size={24} color={V4.danger} />
@@ -202,7 +206,7 @@ export function NotificationsScreen() {
           if (item.tipo === 'grupo') return (
             <View style={styles.periodRow}>
               <Text style={styles.periodTitle}>{item.titulo}</Text>
-              {!desktop && index === 0 && unreadCount > 0 ? <Pressable accessibilityRole="button" disabled={marcandoTodas}
+              {!wideLayout && index === 0 && unreadCount > 0 ? <Pressable accessibilityRole="button" disabled={marcandoTodas}
                 onPress={marcarTodasComoLidas} style={({ pressed }) => [styles.markAllButton, pressed && styles.pressed]}>
                 <MaterialIcons name="done-all" size={19} color={V4.primary} />
                 <Text style={styles.markAllButtonText}>{marcandoTodas ? 'Marcando...' : 'Marcar todas como lidas'}</Text>
@@ -231,7 +235,7 @@ export function NotificationsScreen() {
           );
         }}
       />
-      {desktop ? <View style={styles.summary}>
+      {wideLayout ? <View style={styles.summary}>
         <Text style={styles.summaryTitle}>Resumo</Text>
         <View style={styles.summaryCount}><Text style={styles.summaryNumber}>{unreadCount}</Text><Text style={styles.summaryCaption}>avisos novos</Text></View>
         <View style={styles.summaryDivider} />
@@ -241,6 +245,7 @@ export function NotificationsScreen() {
           <Text style={styles.summaryButtonText}>{marcandoTodas ? 'Marcando...' : 'Marcar todas como lidas'}</Text>
         </Pressable>
       </View> : null}
+      </View>
       </View>
     </View>
   );
@@ -253,13 +258,17 @@ const cardShadow = {
 
 const styles = StyleSheet.create({
   screen: { backgroundColor: V4.background, flex: 1 },
-  hero: { backgroundColor: V4.primary, height: 176, overflow: 'hidden', paddingHorizontal: 20, width: '100%' },
-  heroDesktop: { height: 216, paddingHorizontal: 76 },
+  hero: { backgroundColor: V4.primary, height: 176, overflow: 'hidden', width: '100%' },
+  heroDesktop: { height: 176 },
+  heroContent: { alignSelf: 'center', maxWidth: 1104, paddingHorizontal: 20, width: '100%' },
+  heroContentTablet: { paddingHorizontal: 32 },
+  heroContentDesktop: { paddingHorizontal: 20 },
   heroTitle: { color: '#FFF', fontFamily: FONT_BRICO, fontSize: 34, fontWeight: '800', letterSpacing: -0.5, marginTop: 0 },
-  heroTitleDesktop: { fontSize: 56, lineHeight: 62 },
   heroSubtitle: { color: '#FFF', fontFamily: FONT_FIGTREE, fontSize: 17, marginTop: 4 },
   sheetContainer: { backgroundColor: V4.background, borderTopLeftRadius: 28, borderTopRightRadius: 28, flex: 1, marginTop: -28, overflow: 'hidden', width: '100%' },
-  sheetDesktop: { borderTopLeftRadius: 40, borderTopRightRadius: 40, flexDirection: 'row', gap: 32, marginTop: -40, paddingHorizontal: 76, paddingTop: 40 },
+  sheetDesktop: { borderTopLeftRadius: 40, borderTopRightRadius: 40, marginTop: -40, paddingTop: 40 },
+  sheetInner: { flex: 1 },
+  sheetInnerDesktop: { alignSelf: 'center', flexDirection: 'row', gap: 32, maxWidth: 1104, paddingHorizontal: 20, width: '100%' },
   list: { flex: 1 },
   content: { gap: 14, paddingBottom: 150, paddingHorizontal: 20, paddingTop: 24 },
   contentTablet: { paddingHorizontal: 32 },

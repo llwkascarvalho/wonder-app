@@ -40,13 +40,13 @@ export type Horario = {
 };
 
 export const DIAS_SEMANA = [
-  'Dia invalido',
+  'Dia inválido',
   'Segunda-feira',
-  'Terca-feira',
+  'Terça-feira',
   'Quarta-feira',
   'Quinta-feira',
   'Sexta-feira',
-  'Sabado',
+  'Sábado',
   'Domingo',
 ] as const;
 

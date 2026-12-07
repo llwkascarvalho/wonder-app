@@ -17,6 +17,7 @@ export function AdminUsersScreen() {
   const navigation = useNavigation();
   const { width } = useWindowDimensions();
   const desktop = width >= 900;
+  const compactModal = width < 640;
   const { usuario } = useAuth();
   const [busca, setBusca] = useState('');
   const [buscaAplicada, setBuscaAplicada] = useState('');
@@ -118,10 +119,11 @@ export function AdminUsersScreen() {
       <Text style={styles.pageLabel}>Página {Math.floor(inicio / 20) + 1}{pagina ? ` de ${Math.max(1, Math.ceil(pagina.total / 20))}` : ''}</Text>
       <AdminAction label="›" accessibilityLabel="Próxima" compact disabled={!pagina?.temProxima || carregando} onPress={() => setInicio(inicio + 20)} />
     </View>
-    <Modal visible={!!selecionado} transparent animationType="slide" onRequestClose={() => setSelecionado(null)}>
-      <View style={styles.overlay}><ScrollView contentContainerStyle={styles.modalScroll} keyboardShouldPersistTaps="handled">
-        <View style={styles.modal}>
-          <View style={styles.handle} /><Text style={adminV4.heading}>Editar usuário</Text>
+    <Modal visible={!!selecionado} transparent animationType={compactModal ? 'slide' : 'fade'} onRequestClose={() => setSelecionado(null)}>
+      <View style={[styles.overlay, !compactModal && styles.overlayWide]}><ScrollView
+        contentContainerStyle={[styles.modalScroll, !compactModal && styles.modalScrollWide]} keyboardShouldPersistTaps="handled">
+        <View style={[styles.modal, !compactModal && styles.modalWide]}>
+          {compactModal ? <View style={styles.handle} /> : null}<Text style={adminV4.heading}>Editar usuário</Text>
           <Text style={adminV4.muted}>{selecionado?.username} · {selecionado?.ativo ? 'Ativo' : 'Inativo'}</Text>
           <Field label="Nome" value={nome} onChange={setNome} />
           <Field label="Sobrenome" value={sobrenome} onChange={setSobrenome} />
@@ -168,9 +170,12 @@ const styles = StyleSheet.create({
   pager: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 12 },
   pageLabel: { color: A.text, fontFamily: A.fontBodySemi, fontSize: 15 },
   overlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: '#2E0A579E' },
+  overlayWide: { justifyContent: 'center' },
   modalScroll: { flexGrow: 1, justifyContent: 'flex-end' },
+  modalScrollWide: { justifyContent: 'center', padding: 24 },
   modal: { width: '100%', maxWidth: 520, alignSelf: 'center', borderTopLeftRadius: 28, borderTopRightRadius: 28,
     backgroundColor: '#fff', padding: 20, paddingBottom: 32, gap: 16 },
+  modalWide: { borderBottomLeftRadius: 28, borderBottomRightRadius: 28, padding: 24 },
   handle: { width: 44, height: 5, borderRadius: 3, backgroundColor: A.border, alignSelf: 'center' },
   field: { gap: 8 }, fieldLabel: { color: A.text, fontFamily: A.fontBodySemi, fontSize: 15 },
   input: { height: 56, borderRadius: 16, backgroundColor: A.field, paddingHorizontal: 16, color: A.text, fontFamily: A.fontBody, fontSize: 16 },
