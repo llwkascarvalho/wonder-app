@@ -48,6 +48,7 @@ export function ProviderAgendaScreen() {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const desktop = width >= 900;
+  const wideLayout = width >= 1180;
   const [prestador, setPrestador] = useState<Prestador | null>(null);
   const [agendamentos, setAgendamentos] = useState<Agendamento[]>([]);
   const [servicos, setServicos] = useState<Servico[]>([]);
@@ -55,6 +56,7 @@ export function ProviderAgendaScreen() {
   const [selectedDate, setSelectedDate] = useState(formatDateKey(new Date()));
   const [calendarMonth, setCalendarMonth] = useState(getCurrentMonthKey());
   const [calendarVisible, setCalendarVisible] = useState(false);
+  const [dateCardHeight, setDateCardHeight] = useState(0);
   const [loading, setLoading] = useState(true);
   const [savingId, setSavingId] = useState<number | null>(null);
   const [error, setError] = useState('');
@@ -114,34 +116,45 @@ export function ProviderAgendaScreen() {
   return <View style={styles.screen}>
     <ScrollView ref={scrollRef} refreshControl={<RefreshControl refreshing={loading} onRefresh={loadAgenda} />}
       contentContainerStyle={{ paddingBottom: desktop ? 60 : 150 }}>
-      <View style={[styles.hero, { paddingTop: desktop ? 44 : Math.max(insets.top, 56), paddingHorizontal: desktop ? 76 : 20 }]}>
+      <View style={[styles.hero, { paddingTop: desktop ? 44 : Math.max(insets.top, 56) }]}>
         <HeroGlows desktop={desktop} />
-        <View style={styles.heroTop}>
-          <CatalogImage fotoUrl={prestador?.foto_url} kind="provider" style={styles.heroAvatar} />
-          <View style={styles.heroIdentity}>
-            <Text style={styles.heroGreeting} numberOfLines={1}>Olá, {usuario?.nome?.trim().split(/\s+/)[0] || 'prestador'}!</Text>
-            <Text style={styles.heroRole}>Painel Wonder</Text>
+        <View style={[styles.heroContent, { paddingHorizontal: desktop ? 20 : width >= 640 ? 32 : 20 }]}>
+          <View style={styles.heroTop}>
+            <CatalogImage fotoUrl={prestador?.foto_url} kind="provider" style={styles.heroAvatar} />
+            <View style={styles.heroIdentity}>
+              <Text style={styles.heroGreeting} numberOfLines={1}>Olá, {usuario?.nome?.trim().split(/\s+/)[0] || 'prestador'}!</Text>
+              <Text style={styles.heroRole}>Painel Wonder</Text>
+            </View>
           </View>
+          <Text style={styles.heroTitle}>Agenda</Text>
+          <Text style={styles.heroSubtitle}>Acompanhe os atendimentos do dia.</Text>
         </View>
-        <Text style={styles.heroTitle}>Agenda</Text>
-        <Text style={styles.heroSubtitle}>Acompanhe os atendimentos do dia.</Text>
       </View>
       <View style={[styles.sheet, desktop && styles.sheetDesktop]}>
-        <View style={[styles.content, { paddingHorizontal: width >= 640 ? 32 : 20 }, desktop && styles.contentDesktop]}>
-          <View style={[styles.layout, desktop && styles.layoutDesktop]}>
+        <View style={[styles.content, { paddingHorizontal: desktop ? 20 : width >= 640 ? 32 : 20 }, wideLayout && styles.contentDesktop]}>
+          <View style={[styles.layout, wideLayout && styles.layoutDesktop]}>
             <View style={styles.mainColumn}>
               <View style={styles.segment} accessibilityRole="tablist">
                 {tabs.map(tab => <Pressable key={tab.key} accessibilityRole="tab" accessibilityState={{ selected: activeTab === tab.key }}
-                  onPress={() => { setActiveTab(tab.key); scrollRef.current?.scrollTo({ y: 0, animated: false }); }}
+                  onPress={() => { setActiveTab(tab.key); setCalendarVisible(false); scrollRef.current?.scrollTo({ y: 0, animated: false }); }}
                   style={[styles.segmentButton, activeTab === tab.key && styles.segmentActive]}>
                   <Text numberOfLines={1} style={[styles.segmentText, activeTab === tab.key && styles.segmentTextActive]}>{tab.label}</Text>
                 </Pressable>)}
               </View>
-              <Pressable accessibilityRole="button" accessibilityLabel="Escolher outra data" onPress={() => setCalendarVisible(true)} style={styles.dateCard}>
-                <View style={styles.dateInfo}><Text style={styles.dateCaption}>{dateTitle} em</Text>
-                  <Text style={styles.dateValue} numberOfLines={2}>{formatDateLabel(selectedDate)}</Text></View>
-                <View style={styles.calendarIcon}><Ionicons name="calendar-outline" size={24} color="#FFF" /></View>
-              </Pressable>
+              <View style={[styles.datePickerAnchor, calendarVisible && styles.openLayer]}>
+                <Pressable accessibilityRole="button" accessibilityLabel="Escolher outra data"
+                  accessibilityState={{ expanded: calendarVisible }} onPress={() => setCalendarVisible(value => !value)}
+                  onLayout={(event) => setDateCardHeight(event.nativeEvent.layout.height)} style={styles.dateCard}>
+                  <View style={styles.dateInfo}><Text style={styles.dateCaption}>{dateTitle} em</Text>
+                    <Text style={styles.dateValue} numberOfLines={2}>{formatDateLabel(selectedDate)}</Text></View>
+                  <View style={styles.calendarIcon}><Ionicons name="calendar-outline" size={24} color="#FFF" /></View>
+                </Pressable>
+                {calendarVisible ? <View style={[styles.calendarPopover, { top: dateCardHeight + 8 }]}>
+                  <MonthlyAvailabilityCalendar compact mes={calendarMonth} diasDisponiveis={[]} dataSelecionada={selectedDate}
+                    allowUnavailableSelection variant="customer" onChangeMes={setCalendarMonth}
+                    onSelectDate={key => { setSelectedDate(key); setCalendarVisible(false); }} />
+                </View> : null}
+              </View>
               {error ? <View style={styles.errorCard}><Text style={styles.error}>{error}</Text>
                 <Button appearance="customer" title="Tentar novamente" variant="secondary" onPress={loadAgenda} /></View> : null}
               {visibleAppointments.length ? visibleAppointments.map(item => <AppointmentCard key={item.id}
@@ -152,19 +165,15 @@ export function ProviderAgendaScreen() {
                   <Text style={styles.emptyTitle}>{activeTab === 'abertos' ? 'Nenhum atendimento em aberto' : activeTab === 'finalizados' ? 'Nada finalizado neste dia' : 'Nenhum cancelamento neste dia'}</Text>
                   <Text style={styles.emptyText}>{activeTab === 'abertos' ? 'Quando um cliente agendar, o atendimento aparecerá aqui.' : 'Os atendimentos desta etapa aparecerão aqui.'}</Text></View> : null}
             </View>
-            {desktop ? <View style={styles.aside}><Text style={styles.asideTitle}>Resumo do dia</Text>
+            {wideLayout ? <View style={styles.aside}><Text style={styles.asideTitle}>Resumo do dia</Text>
               <Text style={styles.dateCaption}>{formatDateLabel(selectedDate)}</Text>
               <View style={styles.stats}>{tabs.map((tab, index) => <View key={tab.key} style={styles.stat}>
                 <Text style={styles.statNumber}>{counts[index]}</Text><Text style={styles.statLabel}>{tab.label}</Text></View>)}</View>
-              <Button appearance="customer" title="Escolher outra data" variant="secondary" onPress={() => setCalendarVisible(true)} /></View> : null}
+            </View> : null}
           </View>
         </View>
       </View>
     </ScrollView>
-    <CustomerFormSheet visible={calendarVisible} title="Escolher data" onClose={() => setCalendarVisible(false)}>
-      <MonthlyAvailabilityCalendar mes={calendarMonth} diasDisponiveis={[]} dataSelecionada={selectedDate}
-        allowUnavailableSelection onChangeMes={setCalendarMonth} onSelectDate={key => { setSelectedDate(key); setCalendarVisible(false); }} />
-    </CustomerFormSheet>
     <CustomerFormSheet visible={cancelTarget !== null} title="Cancelar atendimento" disabled={savingId !== null}
       onClose={() => { if (savingId === null) { setCancelTarget(null); setCancelMotivo(''); setError(''); } }}>
       <Text style={styles.modalText}>Informe o motivo do cancelamento. A disponibilidade pode depender da antecedência do atendimento.</Text>
@@ -211,6 +220,7 @@ const shadow = { shadowColor: C.primaryDeep, shadowOffset: { width: 0, height: 6
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: C.bg },
   hero: { backgroundColor: C.primary, minHeight: 176, overflow: 'hidden', paddingBottom: 56 },
+  heroContent: { alignSelf: 'center', maxWidth: 1104, width: '100%' },
   heroTop: { alignItems: 'center', flexDirection: 'row', gap: 12, marginBottom: 16 },
   heroAvatar: { borderRadius: 22, height: 44, width: 44 },
   heroIdentity: { flex: 1, minWidth: 0 },
@@ -220,7 +230,7 @@ const styles = StyleSheet.create({
   heroSubtitle: { color: '#FFF', fontFamily: C.fontBody, fontSize: 17, lineHeight: 23, marginTop: 6 },
   sheet: { backgroundColor: C.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28, marginTop: -28, minHeight: 500 },
   sheetDesktop: { borderTopLeftRadius: 40, borderTopRightRadius: 40, marginTop: -40 },
-  content: { paddingTop: 24 }, contentDesktop: { paddingTop: 32, paddingHorizontal: 76 },
+  content: { paddingTop: 24 }, contentDesktop: { alignSelf: 'center', maxWidth: 1104, paddingTop: 32, width: '100%' },
   layout: { gap: 32 }, layoutDesktop: { flexDirection: 'row', alignItems: 'flex-start' },
   mainColumn: { flex: 1, gap: 16, minWidth: 0 },
   segment: { alignItems: 'center', backgroundColor: C.field, borderRadius: 26, flexDirection: 'row', gap: 4, minHeight: 52, padding: 4 },
@@ -232,6 +242,9 @@ const styles = StyleSheet.create({
   dateInfo: { flex: 1 }, dateCaption: { color: C.textMuted, fontFamily: C.fontBody, fontSize: 14, lineHeight: 20 },
   dateValue: { color: C.text, fontFamily: C.fontDisplay, fontSize: 19, lineHeight: 23 },
   calendarIcon: { alignItems: 'center', backgroundColor: C.primary, borderRadius: 24, height: 48, justifyContent: 'center', width: 48 },
+  datePickerAnchor: { position: 'relative' },
+  openLayer: { zIndex: 40 },
+  calendarPopover: { elevation: 16, maxWidth: 360, position: 'absolute', right: 0, width: '100%', zIndex: 50 },
   appointmentCard: { backgroundColor: C.surface, borderRadius: 24, gap: 14, padding: 16, ...shadow },
   appointmentTop: { alignItems: 'center', flexDirection: 'row', gap: 12 },
   avatar: { alignItems: 'center', backgroundColor: C.primary, borderRadius: 28, height: 56, justifyContent: 'center', overflow: 'hidden', width: 56 },

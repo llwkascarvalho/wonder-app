@@ -59,7 +59,7 @@ export function ProviderOnboardingScreen({ navigation }: ProviderOnboardingScree
   const scrollRef = useRef<ScrollView>(null);
   useResetScrollOnFocus(scrollRef);
   const { width } = useWindowDimensions();
-  const desktop = width >= 900;
+  const desktop = width >= 1180;
   const [step, setStep] = useState<StepKey>('dados');
   useEffect(() => { scrollRef.current?.scrollTo({ y: 0, animated: false }); }, [step]);
   const [draft, setDraft] = useState<ProviderRegistrationDraft>({ ...emptyProviderDraft });
