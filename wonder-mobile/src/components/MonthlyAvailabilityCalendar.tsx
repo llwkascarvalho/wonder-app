@@ -74,7 +74,8 @@ export function MonthlyAvailabilityCalendar({
   ];
 
   return (
-    <View style={[styles.container, customer && styles.customerContainer, customer && compact && styles.customerCompactContainer]}>
+    <View testID={`calendario-mes-${mes}`}
+      style={[styles.container, customer && styles.customerContainer, customer && compact && styles.customerCompactContainer]}>
       <View style={styles.header}>
         <Pressable
           accessibilityRole="button"
@@ -90,6 +91,7 @@ export function MonthlyAvailabilityCalendar({
         <Pressable
           accessibilityRole="button"
           onPress={() => onChangeMes(shiftMonth(mes, 1))}
+          accessibilityLabel="Próximo mês"
           style={[styles.monthButton, customer && styles.customerMonthButton, customer && compact && styles.customerCompactMonthButton]}
         >
           <Text style={[styles.monthButtonText, customer && styles.customerMonthButtonText]}>{'›'}</Text>
@@ -123,6 +125,7 @@ export function MonthlyAvailabilityCalendar({
               accessibilityRole="button"
               disabled={disabled}
               key={dateKey}
+              testID={`calendario-dia-${dateKey}`}
               onPress={() => onSelectDate(dateKey)}
               style={[
                 styles.dayCell,

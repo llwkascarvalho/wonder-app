@@ -354,7 +354,7 @@ function AppointmentCard({ item, expanded, cancelando, disabled, onDetails, onCa
   const statusPassado = passado && agendadosStatuses.has(agendamento.status);
   const statusLabel = statusPassado ? 'Passado' : STATUS_LABEL[agendamento.status] ?? agendamento.status;
   return (
-    <View style={styles.appointmentCard}>
+    <View testID={`agendamento-${agendamento.id}`} style={styles.appointmentCard}>
       <View style={styles.summary}>
         <CatalogImage fotoUrl={prestador?.foto_url} kind="provider" style={styles.servicePhoto} />
         <View style={styles.summaryText}>
