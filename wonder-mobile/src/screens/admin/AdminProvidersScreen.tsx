@@ -30,7 +30,8 @@ export function AdminProvidersScreen() {
     `${prestadores.length} ${prestadores.length === 1 ? 'cadastro aguardando' : 'cadastros aguardando'} análise.`} wide>
     {erro ? <AdminMessage danger>{erro}</AdminMessage> : null}
     {carregando ? <Text style={adminV4.muted}>Carregando…</Text> : prestadores.length ? prestadores.map(item =>
-      <View key={item.id} style={[adminV4.card, styles.card, wideLayout && styles.cardWide]}>
+      <View key={item.id} testID={`solicitacao-prestador-${item.id}`}
+        style={[adminV4.card, styles.card, wideLayout && styles.cardWide]}>
         <View style={[styles.identity, wideLayout && styles.identityWide]}>
           <CatalogImage authenticated fotoUrl={item.foto_url || item.solicitante_foto_url} kind="provider" style={styles.image} />
           <View style={styles.identityText}>

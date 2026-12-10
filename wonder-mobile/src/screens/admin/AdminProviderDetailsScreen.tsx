@@ -208,8 +208,10 @@ export function AdminProviderDetailsScreen() {
         refreshing={refreshing} onRefresh={handleRefresh}>
         <View style={styles.identity}>
         <CatalogImage authenticated fotoUrl={prestador.foto_url || prestador.solicitante_foto_url} kind="provider" style={styles.avatar} />
-        <Text style={styles.title}>{prestador.nome_estab}</Text>
-        <Text style={styles.statusBadge}>{prestador.status === 'pendente' ? 'Aguardando aprovação' : prestador.status}</Text>
+        <Text testID={`prestador-detalhe-nome-${prestador.id}`} style={styles.title}>{prestador.nome_estab}</Text>
+        <Text testID={`prestador-status-${prestador.id}`} style={styles.statusBadge}>
+          {prestador.status === 'pendente' ? 'Aguardando aprovação' : prestador.status}
+        </Text>
         </View>
 
         <View style={[adminV4.card, styles.detailsCard]}>
