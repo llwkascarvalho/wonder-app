@@ -16,6 +16,14 @@ export function selecionarMes(data) {
 }
 
 export function autenticarCliente() {
+  return autenticar('autenticarCliente');
+}
+
+export function autenticarAdmin() {
+  return autenticar('autenticarAdmin');
+}
+
+function autenticar(handler) {
   cy.intercept('GET', '**/.well-known/openid-configuration').as('descobrirOidc');
   cy.intercept('POST', '**/protocol/openid-connect/token').as('trocarCodigo');
   cy.intercept('GET', '**/perfis/eu').as('carregarPerfil');
@@ -25,7 +33,7 @@ export function autenticarCliente() {
   cy.contains(botao, /^Entrar ou criar conta$/, { timeout: 90000 }).click();
   cy.wait('@descobrirOidc', { responseTimeout: 45000 })
     .its('response.statusCode').should('equal', 200);
-  cy.puppeteer('autenticarCliente');
+  cy.puppeteer(handler);
   cy.wait('@trocarCodigo', { requestTimeout: 25000 })
     .its('response.statusCode').should('equal', 200);
   cy.wait('@carregarPerfil').its('response.statusCode').should('equal', 200);

@@ -14,6 +14,8 @@ Defina as variáveis abaixo no ambiente do terminal que executa o Cypress.
 | `WONDER_E2E_PRESTADOR`, `WONDER_E2E_SERVICO` | Nomes exibidos no catálogo |
 | `WONDER_E2E_DATA`, `WONDER_E2E_HORARIO` | Horário disponível em `AAAA-MM-DD` e `HH:MM` |
 | `WONDER_E2E_CANCELAMENTO_DATA`, `WONDER_E2E_CANCELAMENTO_HORARIO` | Segundo horário livre, usado no E2E-02. Se omitido, reutiliza a data e o horário do E2E-01 |
+| `WONDER_E2E_ADMIN_USERNAME`, `WONDER_E2E_ADMIN_PASSWORD` | Credenciais de uma conta fictícia com papel ADMIN |
+| `WONDER_E2E_SOLICITACAO_PRESTADOR` | Nome exato de um cadastro com status pendente, usado no E2E-03 |
 | `CYPRESS_BASE_URL` | URL do app web. Padrão `http://localhost:8082` |
 
 ```sh
@@ -23,5 +25,7 @@ npm run test:e2e -- --browser edge
 O E2E-01 entra pelo Keycloak, cria a reserva pelo formulário e confere o
 registro na agenda do cliente. O E2E-02 cria outra reserva, cancela pela
 interface, valida o motivo enviado e confirma que o horário voltou a ficar
-disponível. Para executar novamente, escolha horários livres ou restaure os
-dados do ambiente. As capturas ficam em `cypress/screenshots/`.
+disponível. O E2E-03 entra como administrador, abre uma solicitação pendente,
+aprova o cadastro e valida a atualização para o status ativo. Para executar
+novamente, escolha horários livres ou restaure os dados controlados do
+ambiente. As capturas ficam em `cypress/screenshots/`.
